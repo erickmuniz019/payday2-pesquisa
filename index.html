@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAYDAY 2 — Pesquisa PhD Completa</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<style>
+/* ============================================================
+   CSS RESET + VARIABLES
+   ============================================================ */
+*, *::before, *::after {
+  margin: 0; padding: 0; box-sizing: border-box;
+}
+
+:root {
+  --pd-red: #e94560;
+  --pd-red-dark: #c0392b;
+  --pd-red-glow: rgba(233,69,96,0.4);
+  --pd-navy: #1a1a2e;
+  --pd-navy-mid: #16213e;
+  --pd-blue: #0f3460;
+  --pd-dark: #0a0a1a;
+  --pd-gold: #f1c40f;
+  --pd-green: #2ecc71;
+  --pd-cyan: #00d2ff;
+  --pd-orange: #e67e22;
+  --pd-purple: #9b59b6;
+  --glass-bg: rgba(255,255,255,0.03);
+  --glass-bg-2: rgba(255,255,255,0.06);
+  --glass-bg-3: rgba(255,255,255,0.1);
+  --glass-border: rgba(255,255,255,0.08);
+  --glass-border-2: rgba(255,255,255,0.15);
+  --text-primary: #ffffff;
+  --text-secondary: #a8b2d1;
+  --text-muted: #6b7394;
+  --font-display: 'Orbitron', sans-serif;
+  --font-heading: 'Rajdhani', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  --border-radius: 16px;
+  --border-radius-sm: 10px;
+  --border-radius-xs: 6px;
+}
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--pd-red) var(--pd-dark);
+}
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--pd-dark); }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--pd-red), var(--pd-blue));
+  border-radius: 10px;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--pd-dark);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* ============================================================
+   GLOBAL GLASSMORPHISM
+   ============================================================ */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--border-radius);
+}
+
+.glass-2 {
+  background: var(--glass-bg-2);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  border: 1px solid var(--glass-border-2);
+  border-radius: var(--border-radius);
+}
+
+.glass-card {
+  background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--border-radius);
+  transition: var(--transition);
+}
+
+.glass-card:hover {
+  background: linear-gradient(135deg, rgba(233,69,96,0.08), rgba(255,255,255,0.05));
+  border-color: rgba(233,69,96,0.3);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 60px rgba(233,69,96,0.15);
+}
+
+/* ============================================================
+   ANIMATED BACKGROUND
+   ============================================================ */
+#bg-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.bg-grid {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(233,69,96,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(233,69,96,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+}
+
+.bg-gradient-orbs {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  animation: orbFloat 20s ease-in-out infinite;
+  opacity: 0.3;
+}
+
+.orb-1 {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, var(--pd-red), transparent);
+  top: -10%; left: -5%;
+  animation-delay: 0s;
+}
+
+.orb-2 {
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, var(--pd-blue), transparent);
+  top: 50%; right: -10%;
+  animation-delay: -7s;
+}
+
+.orb-3 {
+  width: 350px; height: 350px;
+  background: radial-gradient(circle, var(--pd-purple), transparent);
+  bottom: -5%; left: 30%;
+  animation-delay: -14s;
+}
+
+@keyframes orbFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  25% { transform: translate(50px, -80px) scale(1.1); }
+  50% { transform: translate(-30px, 60px) scale(0.9); }
+  75% { transform: translate(70px, 40px) scale(1.05); }
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 12px 40px;
+  transition: var(--transition);
+}
+
+.nav.scrolled {
+  background: rgba(10,10,26,0.9);
+  backdrop-filter: blur(30px);
+  border-bottom: 1px solid rgba(233,69,96,0.2);
+  box-shadow: 0 4px 30px rgba(0,0,0,0.5);
+}
+
+.nav-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-logo {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--pd-red);
+  text-decoration: none;
+  letter-spacing: 3px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-logo .mask-icon {
+  width: 32px; height: 32px;
+  background: var(--pd-red);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z'/%3E%3C/svg%3E") center/contain no-repeat;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+
+.nav-links {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.nav-links a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 8px;
+  transition: var(--transition);
+  font-family: var(--font-heading);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.nav-links a:hover, .nav-links a.active {
+  color: var(--pd-red);
+  background: rgba(233,69,96,0.1);
+}
+
+.nav-toggle {
+  display: none;
+  background: none; border: none;
+  color: var(--pd-red);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+/* ============================================================
+   HERO SECTION
+   ============================================================ */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  padding: 80px 40px;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background:
+    radial-gradient(ellipse at 20% 50%, rgba(233,69,96,0.15), transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(15,52,96,0.2), transparent 50%),
+    radial-gradient(ellipse at 50% 80%, rgba(155,89,182,0.1), transparent 50%);
+  pointer-events: none;
+}
+
+.hero-content {
+  text-align: center;
+  z-index: 2;
+  max-width: 1000px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  border-radius: 50px;
+  background: rgba(233,69,96,0.1);
+  border: 1px solid rgba(233,69,96,0.3);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--pd-red);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 30px;
+  animation: fadeInDown 1s ease;
+}
+
+.hero-badge .dot {
+  width: 8px; height: 8px;
+  background: var(--pd-red);
+  border-radius: 50%;
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 8vw, 7rem);
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 10px;
+  animation: fadeInUp 1s ease 0.2s both;
+}
+
+.hero-title .red { color: var(--pd-red); }
+.hero-title .white { color: var(--text-primary); }
+
+.hero-title .glitch {
+  position: relative;
+  display: inline-block;
+}
+
+.hero-title .glitch::before,
+.hero-title .glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  opacity: 0.8;
+}
+
+.hero-title .glitch::before {
+  color: #0ff;
+  animation: glitch-1 3s infinite linear alternate-reverse;
+  clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+}
+
+.hero-title .glitch::after {
+  color: #f0f;
+  animation: glitch-2 2s infinite linear alternate-reverse;
+  clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
+}
+
+@keyframes glitch-1 {
+  0%, 94% { transform: translate(0); }
+  95% { transform: translate(-3px, 1px); }
+  96% { transform: translate(3px, -1px); }
+  97% { transform: translate(-2px, 2px); }
+  98% { transform: translate(2px, -2px); }
+  99% { transform: translate(-1px, 1px); }
+}
+
+@keyframes glitch-2 {
+  0%, 94% { transform: translate(0); }
+  95% { transform: translate(2px, -1px); }
+  96% { transform: translate(-2px, 1px); }
+  97% { transform: translate(3px, -2px); }
+  98% { transform: translate(-3px, 2px); }
+  99% { transform: translate(1px, -1px); }
+}
+
+.hero-subtitle {
+  font-family: var(--font-heading);
+  font-size: clamp(1rem, 2.5vw, 1.5rem);
+  font-weight: 300;
+  color: var(--text-secondary);
+  letter-spacing: 6px;
+  text-transform: uppercase;
+  margin-bottom: 40px;
+  animation: fadeInUp 1s ease 0.4s both;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 30px;
+  justify-content: center;
+  flex-wrap: wrap;
+  animation: fadeInUp 1s ease 0.6s both;
+}
+
+.hero-stat {
+  text-align: center;
+  padding: 20px 30px;
+  border-radius: var(--border-radius);
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  backdrop-filter: blur(10px);
+  min-width: 140px;
+  transition: var(--transition);
+}
+
+.hero-stat:hover {
+  border-color: var(--pd-red);
+  box-shadow: 0 0 30px rgba(233,69,96,0.2);
+  transform: translateY(-5px);
+}
+
+.hero-stat .number {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--pd-red);
+  display: block;
+}
+
+.hero-stat .label {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-top: 4px;
+}
+
+.hero-scroll {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: bounce 2s ease-in-out infinite;
+}
+
+.hero-scroll .arrow {
+  width: 30px; height: 30px;
+  border-right: 2px solid var(--pd-red);
+  border-bottom: 2px solid var(--pd-red);
+  transform: rotate(45deg);
+  opacity: 0.5;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(15px); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   SECTIONS COMMON
+   ============================================================ */
+.section {
+  padding: 100px 40px;
+  max-width: 1400px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.section-tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--pd-red);
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  display: block;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 800;
+  margin-bottom: 16px;
+  background: linear-gradient(135deg, var(--text-primary), var(--pd-red));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.section-desc {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  max-width: 700px;
+  margin: 0 auto;
+  line-height: 1.8;
+}
+
+.section-divider {
+  width: 60px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--pd-red), transparent);
+  margin: 20px auto 0;
+  border-radius: 2px;
+}
+
+/* ============================================================
+   FICHA TÉCNICA
+   ============================================================ */
+.ficha-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 20px;
+}
+
+.ficha-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+  border-radius: var(--border-radius-sm);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  transition: var(--transition);
+}
+
+.ficha-item:hover {
+  border-color: rgba(233,69,96,0.3);
+  background: rgba(233,69,96,0.05);
+}
+
+.ficha-icon {
+  width: 42px; height: 42px;
+  border-radius: 10px;
+  background: rgba(233,69,96,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.ficha-label {
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  color: var(--pd-red);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+}
+
+.ficha-value {
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* ============================================================
+   TIMELINE
+   ============================================================ */
+.timeline {
+  position: relative;
+  padding: 20px 0;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, transparent, var(--pd-red), var(--pd-red), transparent);
+  transform: translateX(-50%);
+}
+
+.timeline-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 30px;
+  position: relative;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: all 0.6s ease;
+}
+
+.timeline-item.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.timeline-item:nth-child(odd) {
+  flex-direction: row;
+  padding-right: calc(50% + 40px);
+  text-align: right;
+}
+
+.timeline-item:nth-child(even) {
+  flex-direction: row-reverse;
+  padding-left: calc(50% + 40px);
+  text-align: left;
+}
+
+.timeline-dot {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px; height: 16px;
+  background: var(--pd-red);
+  border-radius: 50%;
+  border: 3px solid var(--pd-dark);
+  z-index: 2;
+  box-shadow: 0 0 20px var(--pd-red-glow);
+}
+
+.timeline-content {
+  padding: 20px 24px;
+  border-radius: var(--border-radius-sm);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  max-width: 100%;
+  transition: var(--transition);
+}
+
+.timeline-content:hover {
+  border-color: rgba(233,69,96,0.3);
+  box-shadow: 0 10px 40px rgba(233,69,96,0.1);
+}
+
+.timeline-year {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  color: var(--pd-red);
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.timeline-title {
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+
+.timeline-desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.timeline-impact {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 0.65rem;
+  font-weight: 600;
+  margin-top: 8px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.impact-positive { background: rgba(46,204,113,0.15); color: #2ecc71; border: 1px solid rgba(46,204,113,0.3); }
+.impact-negative { background: rgba(231,76,60,0.15); color: #e74c3c; border: 1px solid rgba(231,76,60,0.3); }
+.impact-neutral { background: rgba(241,196,15,0.15); color: #f1c40f; border: 1px solid rgba(241,196,15,0.3); }
+
+/* ============================================================
+   TABS SYSTEM
+   ============================================================ */
+.tabs-container {
+  margin-top: 30px;
+}
+
+.tabs-nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+  justify-content: center;
+}
+
+.tab-btn {
+  padding: 10px 24px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg);
+  color: var(--text-secondary);
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: var(--transition);
+}
+
+.tab-btn:hover {
+  border-color: rgba(233,69,96,0.3);
+  color: var(--pd-red);
+}
+
+.tab-btn.active {
+  background: rgba(233,69,96,0.15);
+  border-color: var(--pd-red);
+  color: var(--pd-red);
+  box-shadow: 0 0 20px rgba(233,69,96,0.2);
+}
+
+.tab-panel {
+  display: none;
+  animation: fadeInUp 0.5s ease;
+}
+
+.tab-panel.active { display: block; }
+
+/* ============================================================
+   DATA TABLE
+   ============================================================ */
+.data-table-wrapper {
+  overflow-x: auto;
+  border-radius: var(--border-radius);
+  border: 1px solid var(--glass-border);
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.data-table thead th {
+  background: rgba(233,69,96,0.12);
+  color: var(--pd-red);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-size: 0.75rem;
+  padding: 14px 18px;
+  text-align: left;
+  border-bottom: 2px solid rgba(233,69,96,0.2);
+  white-space: nowrap;
+}
+
+.data-table tbody td {
+  padding: 12px 18px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  color: var(--text-secondary);
+  vertical-align: middle;
+}
+
+.data-table tbody tr {
+  transition: var(--transition);
+}
+
+.data-table tbody tr:hover {
+  background: rgba(233,69,96,0.05);
+}
+
+.data-table tbody tr:nth-child(even) {
+  background: rgba(255,255,255,0.015);
+}
+
+.data-table tbody tr:nth-child(even):hover {
+  background: rgba(233,69,96,0.05);
+}
+
+.data-table .highlight { color: var(--text-primary); font-weight: 600; }
+
+/* ============================================================
+   REQUIREMENT CARDS
+   ============================================================ */
+.req-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 24px;
+}
+
+.req-card {
+  padding: 30px;
+  border-radius: var(--border-radius);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  position: relative;
+  overflow: hidden;
+  transition: var(--transition);
+}
+
+.req-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 4px;
+}
+
+.req-card.minimum::before { background: linear-gradient(90deg, #e74c3c, #c0392b); }
+.req-card.recommended::before { background: linear-gradient(90deg, #f1c40f, #e67e22); }
+.req-card.ideal::before { background: linear-gradient(90deg, #2ecc71, #27ae60); }
+.req-card.ultra::before { background: linear-gradient(90deg, var(--pd-red), var(--pd-purple)); }
+
+.req-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  border-color: rgba(255,255,255,0.15);
+}
+
+.req-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.req-card-title {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.req-card-price {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  padding: 6px 16px;
+  border-radius: 20px;
+}
+
+.req-card.minimum .req-card-price { background: rgba(231,76,60,0.15); color: #e74c3c; }
+.req-card.recommended .req-card-price { background: rgba(241,196,15,0.15); color: #f1c40f; }
+.req-card.ideal .req-card-price { background: rgba(46,204,113,0.15); color: #2ecc71; }
+.req-card.ultra .req-card-price { background: rgba(233,69,96,0.15); color: var(--pd-red); }
+
+.req-spec {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.req-spec:last-child { border: none; }
+
+.req-spec-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-family: var(--font-heading);
+}
+
+.req-spec-value {
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  font-weight: 500;
+  text-align: right;
+  max-width: 60%;
+}
+
+/* ============================================================
+   BUILD SHOWCASE
+   ============================================================ */
+.build-showcase {
+  padding: 40px;
+  border-radius: var(--border-radius);
+  background: linear-gradient(135deg, rgba(233,69,96,0.05), rgba(15,52,96,0.08));
+  border: 1px solid rgba(233,69,96,0.15);
+  position: relative;
+  overflow: hidden;
+}
+
+.build-showcase::after {
+  content: '';
+  position: absolute;
+  top: -50%; right: -20%;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(233,69,96,0.08), transparent 60%);
+  pointer-events: none;
+}
+
+.build-title-main {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  font-weight: 900;
+  color: var(--pd-red);
+  margin-bottom: 8px;
+}
+
+.build-subtitle-main {
+  font-family: var(--font-heading);
+  color: var(--text-secondary);
+  font-size: 1.1rem;
+  margin-bottom: 30px;
+  letter-spacing: 2px;
+}
+
+.build-parts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.build-part {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px;
+  border-radius: var(--border-radius-sm);
+  background: rgba(0,0,0,0.3);
+  border: 1px solid rgba(255,255,255,0.05);
+  transition: var(--transition);
+}
+
+.build-part:hover {
+  border-color: rgba(233,69,96,0.3);
+  background: rgba(233,69,96,0.05);
+}
+
+.build-part-icon {
+  font-size: 1.5rem;
+  width: 48px; height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(233,69,96,0.1);
+  flex-shrink: 0;
+}
+
+.build-part-name {
+  font-family: var(--font-heading);
+  font-size: 0.7rem;
+  color: var(--pd-red);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+}
+
+.build-part-model {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.build-part-detail {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.build-part-price {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--pd-green);
+  margin-top: 6px;
+  display: block;
+}
+
+.build-total {
+  margin-top: 30px;
+  padding: 24px;
+  border-radius: var(--border-radius-sm);
+  background: rgba(233,69,96,0.1);
+  border: 2px solid rgba(233,69,96,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.build-total-label {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.build-total-price {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--pd-red);
+}
+
+/* ============================================================
+   CHART CONTAINERS
+   ============================================================ */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 24px;
+}
+
+.chart-card {
+  padding: 24px;
+  border-radius: var(--border-radius);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+}
+
+.chart-card h3 {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  color: var(--pd-red);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.chart-card canvas {
+  max-height: 320px;
+}
+
+/* ============================================================
+   PROGRESS BARS
+   ============================================================ */
+.progress-item {
+  margin-bottom: 20px;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.progress-label {
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.progress-value {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--pd-red);
+}
+
+.progress-bar {
+  height: 8px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--pd-red), #ff6b6b);
+  width: 0;
+  transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 0 15px var(--pd-red-glow);
+}
+
+/* ============================================================
+   SKILL TREE
+   ============================================================ */
+.skill-trees-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.skill-tree-card {
+  padding: 24px;
+  border-radius: var(--border-radius);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  text-align: center;
+  transition: var(--transition);
+}
+
+.skill-tree-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+.skill-tree-icon {
+  font-size: 2.5rem;
+  margin-bottom: 16px;
+}
+
+.skill-tree-name {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--pd-red);
+  letter-spacing: 2px;
+  margin-bottom: 16px;
+}
+
+.skill-sub {
+  padding: 8px 12px;
+  border-radius: var(--border-radius-xs);
+  background: rgba(255,255,255,0.03);
+  margin-bottom: 6px;
+  font-size: 0.8rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.skill-sub-name { color: var(--text-primary); font-weight: 500; }
+.skill-sub-focus { color: var(--text-muted); font-size: 0.7rem; }
+
+/* ============================================================
+   PERK DECK GRID
+   ============================================================ */
+.perk-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.perk-card {
+  padding: 18px;
+  border-radius: var(--border-radius-sm);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  text-align: center;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.perk-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  border-color: rgba(233,69,96,0.4);
+}
+
+.perk-tier {
+  position: absolute;
+  top: 8px; right: 8px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  font-family: var(--font-display);
+}
+
+.tier-s { background: rgba(46,204,113,0.2); color: #2ecc71; }
+.tier-a { background: rgba(52,152,219,0.2); color: #3498db; }
+.tier-b { background: rgba(241,196,15,0.2); color: #f1c40f; }
+.tier-c { background: rgba(231,76,60,0.2); color: #e74c3c; }
+
+.perk-name {
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+  margin-top: 4px;
+}
+
+.perk-type {
+  font-size: 0.7rem;
+  color: var(--pd-red);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.perk-desc {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.footer {
+  padding: 60px 40px 30px;
+  border-top: 1px solid rgba(255,255,255,0.05);
+  text-align: center;
+  background: rgba(0,0,0,0.3);
+}
+
+.footer-logo {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--pd-red);
+  letter-spacing: 4px;
+  margin-bottom: 16px;
+}
+
+.footer-text {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  margin-bottom: 8px;
+}
+
+.footer-links { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+.footer-links a { color: var(--text-secondary); text-decoration: none; font-size: 0.75rem; transition: var(--transition); }
+.footer-links a:hover { color: var(--pd-red); }
+
+/* ============================================================
+   SCROLL ANIMATIONS
+   ============================================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-50px);
+  transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.reveal-left.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.reveal-right {
+  opacity: 0;
+  transform: translateX(50px);
+  transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.reveal-right.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.reveal-scale {
+  opacity: 0;
+  transform: scale(0.9);
+  transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.reveal-scale.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 900px) {
+  .nav-links { display: none; }
+  .nav-toggle { display: block; }
+  .nav-links.open {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    top: 100%; left: 0; right: 0;
+    background: rgba(10,10,26,0.97);
+    backdrop-filter: blur(20px);
+    padding: 20px;
+    border-bottom: 1px solid rgba(233,69,96,0.2);
+  }
+  .section { padding: 60px 20px; }
+  .hero { padding: 80px 20px; }
+  .timeline::before { left: 20px; }
+  .timeline-item:nth-child(odd),
+  .timeline-item:nth-child(even) {
+    flex-direction: row;
+    padding: 0 0 0 60px;
+    text-align: left;
+  }
+  .timeline-dot { left: 20px; }
+  .build-showcase { padding: 24px; }
+  .charts-grid { grid-template-columns: 1fr; }
+  .req-grid { grid-template-columns: 1fr; }
+}
+
+/* ============================================================
+   COUNTER ANIMATION
+   ============================================================ */
+.counter { display: inline-block; }
+
+/* ============================================================
+   BADGE STYLES
+   ============================================================ */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.badge-red { background: rgba(233,69,96,0.15); color: var(--pd-red); }
+.badge-green { background: rgba(46,204,113,0.15); color: #2ecc71; }
+.badge-yellow { background: rgba(241,196,15,0.15); color: #f1c40f; }
+.badge-blue { background: rgba(52,152,219,0.15); color: #3498db; }
+.badge-purple { background: rgba(155,89,182,0.15); color: #9b59b6; }
+
+/* ============================================================
+   GLOW EFFECTS
+   ============================================================ */
+.glow-red { text-shadow: 0 0 20px var(--pd-red-glow); }
+.glow-line {
+  position: relative;
+}
+.glow-line::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; left: 0;
+  width: 100%; height: 2px;
+  background: var(--pd-red);
+  box-shadow: 0 0 10px var(--pd-red-glow);
+}
+
+/* ============================================================
+   COMPARISON TABLE SPECIAL
+   ============================================================ */
+.comparison-table thead th:first-child { background: transparent; }
+.comparison-table .build-col-1 { background: rgba(231,76,60,0.04); }
+.comparison-table .build-col-2 { background: rgba(52,152,219,0.04); }
+.comparison-table .build-col-3 { background: rgba(46,204,113,0.04); }
+.comparison-table .build-col-4 { background: rgba(233,69,96,0.04); }
+.comparison-table .row-total td { 
+  font-weight: 700; 
+  font-size: 1rem; 
+  border-top: 2px solid rgba(233,69,96,0.3);
+  color: var(--pd-red);
+  font-family: var(--font-display);
+}
+</style>
+</head>
+
+<body>
+
+<!-- Background Effects -->
+<div class="bg-grid"></div>
+<div class="bg-gradient-orbs">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+<canvas id="bg-canvas"></canvas>
+
+<!-- ============================================================
+     NAVIGATION
+     ============================================================ -->
+<nav class="nav" id="navbar">
+  <div class="nav-inner">
+    <a href="#hero" class="nav-logo">
+      <span>🎭</span> PAYDAY 2
+    </a>
+    <button class="nav-toggle" onclick="toggleNav()">☰</button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#ficha">Ficha</a></li>
+      <li><a href="#timeline">Timeline</a></li>
+      <li><a href="#gameplay">Gameplay</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#requisitos">Requisitos</a></li>
+      <li><a href="#builds">Builds</a></li>
+      <li><a href="#buildideal">Build Ideal</a></li>
+      <li><a href="#dashboard">Dashboard</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="hero" id="hero">
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      Pesquisa Acadêmica • Nível PhD • 2025
+    </div>
+    <h1 class="hero-title">
+      <span class="glitch red" data-text="PAYDAY">PAYDAY</span>
+      <span class="white">2</span>
+    </h1>
+    <p class="hero-subtitle">Análise Técnica Completa & Montagem de Equipamento</p>
+    <div class="hero-stats">
+      <div class="hero-stat glass">
+        <span class="number counter" data-target="247000">0</span>
+        <span class="label">Pico Jogadores</span>
+      </div>
+      <div class="hero-stat glass">
+        <span class="number counter" data-target="200">0</span>
+        <span class="label">Armas</span>
+      </div>
+      <div class="hero-stat glass">
+        <span class="number counter" data-target="80">0</span>
+        <span class="label">Heists</span>
+      </div>
+      <div class="hero-stat glass">
+        <span class="number counter" data-target="83">0</span>
+        <span class="label">GB Instalação</span>
+      </div>
+      <div class="hero-stat glass">
+        <span class="number counter" data-target="10">0</span>
+        <span class="label">Anos de Suporte</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="arrow"></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FICHA TÉCNICA
+     ============================================================ -->
+<section class="section" id="ficha">
+  <div class="section-header reveal">
+    <span class="section-tag">// 01 — Identificação</span>
+    <h2 class="section-title">Ficha Técnica</h2>
+    <p class="section-desc">Todos os dados oficiais do PAYDAY 2, o FPS cooperativo mais longevo da história.</p>
+    <div class="section-divider"></div>
+  </div>
+  <div class="ficha-grid">
+    <div class="ficha-item glass-card reveal"><div class="ficha-icon">🎮</div><div><div class="ficha-label">Jogo</div><div class="ficha-value">PAYDAY 2</div></div></div>
+    <div class="ficha-item glass-card reveal"><div class="ficha-icon">🏢</div><div><div class="ficha-label">Desenvolvedora</div><div class="ficha-value">Overkill Software / Starbreeze Studios</div></div></div>
+    <div class="ficha-item glass-card reveal"><div class="ficha-icon">📅</div><div><div class="ficha-label">Lançamento</div><div class="ficha-value">13 de Agosto de 2013</div></div></div>
+    <div class="ficha-item glass-card reveal"><div class="ficha-icon">⚙️</div><div><div class="ficha-label">Engine</div><div class="ficha-value">Diesel Engine 2.0 (Modificada)</div></div></div>
+    <div class="ficha-item glass-card reveal"><div class="ficha-icon">🎯</div><div><div class="ficha-label">Gênero</div><div class="ficha-value">FPS Cooperativo (Co-op Heist Shooter)</div></div></div>
+    <div class="ficha-item glass-card reveal"><div class="ficha-icon">💻</div><div><div class="ficha-label">Plataformas</div><div class="ficha-value">PC, PS3/4/5, Xbox 360/One, Switch</div></div></div>
+    <div class="ficha-item glass-card reveal"><div class="ficha-icon">💰</div><div><div class="ficha-label">Modelo</div><div class="ficha-value">Free-to-Play (desde 2023) + DLCs</div></div></div>
+    <div class="ficha-item glass-card reveal"><div class="ficha-icon">📦</div><div><div class="ficha-label">DLCs</div><div class="ficha-value">70+ DLCs ao longo de 10+ anos</div></div></div>
+    <div class="ficha-item glass-card reveal"><div class="ficha-icon">⭐</div><div><div class="ficha-label">Metacritic</div><div class="ficha-value">79/100 • Steam: ~88% positivas</div></div></div>
+    <div class="ficha-item glass-card reveal"><div class="ficha-icon">🎵</div><div><div class="ficha-label">Compositor</div><div class="ficha-value">Simon Viklund — Trilha dinâmica icônica</div></div></div>
+    <div class="ficha-item glass-card reveal"><div class="ficha-icon">🌐</div><div><div class="ficha-label">Networking</div><div class="ficha-value">Peer-to-Peer (Steam P2P)</div></div></div>
+    <div class="ficha-item glass-card reveal"><div class="ficha-icon">🔧</div><div><div class="ficha-label">Mod Support</div><div class="ficha-value">Extensivo via BLT / SuperBLT (tolerado)</div></div></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     TIMELINE
+     ============================================================ -->
+<section class="section" id="timeline">
+  <div class="section-header reveal">
+    <span class="section-tag">// 02 — Cronologia</span>
+    <h2 class="section-title">Linha do Tempo</h2>
+    <p class="section-desc">Uma década de evolução, controvérsias e resiliência no cenário gaming.</p>
+    <div class="section-divider"></div>
+  </div>
+  <div class="timeline">
+    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-year">2013</div><div class="timeline-title">Lançamento do PAYDAY 2</div><div class="timeline-desc">13 de agosto — PC, PS3, Xbox 360. 1 milhão de cópias vendidas no primeiro mês. Metacritic 79/100.</div><span class="timeline-impact impact-positive">Muito Positivo</span></div></div>
+    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-year">2014</div><div class="timeline-title">Expansão Massiva de DLCs</div><div class="timeline-desc">Big Bank, Hotline Miami crossover, The Dentist com Giancarlo Esposito. Início da era de conteúdo constante.</div><span class="timeline-impact impact-positive">Positivo</span></div></div>
+    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-year">2015</div><div class="timeline-title">Pico Histórico: 247.000 jogadores</div><div class="timeline-desc">Maior pico de jogadores simultâneos no Steam. Porém, controvérsia com introdução de microtransações (safes/drills).</div><span class="timeline-impact impact-neutral">Misto</span></div></div>
+    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-year">2017</div><div class="timeline-title">Ultimate Edition</div><div class="timeline-desc">Compilação com maioria dos DLCs. Starbreeze assume publicação completa. Remoção de microtransações controversas.</div><span class="timeline-impact impact-positive">Positivo</span></div></div>
+    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-year">2018</div><div class="timeline-title">Crise Starbreeze</div><div class="timeline-desc">CEO Bo Andersson deixa a empresa. Crise financeira severa. Futuro do jogo incerto. Lançamento no Nintendo Switch.</div><span class="timeline-impact impact-negative">Negativo</span></div></div>
+    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-year">2020</div><div class="timeline-title">Boom Pandêmico</div><div class="timeline-desc">Aumento significativo de jogadores durante lockdowns globais. Comunidade se fortalece. Novos conteúdos e eventos.</div><span class="timeline-impact impact-positive">Positivo</span></div></div>
+    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-year">2023</div><div class="timeline-title">Free-to-Play & PAYDAY 3</div><div class="timeline-desc">PD2 torna-se gratuito no Steam. PAYDAY 3 lança com recepção mista. Ironicamente, PD2 mantém mais jogadores que PD3.</div><span class="timeline-impact impact-neutral">Misto</span></div></div>
+    <div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-content"><div class="timeline-year">2024-25</div><div class="timeline-title">Legado Vivo</div><div class="timeline-desc">Comunidade de mods ativa. ~10-20K jogadores diários. Uma das maiores longevidades em jogos GaaS da história.</div><span class="timeline-impact impact-positive">Positivo</span></div></div>
+  </div>
+</section>
+
+<!-- ============================================================
+     GAMEPLAY
+     ============================================================ -->
+<section class="section" id="gameplay">
+  <div class="section-header reveal">
+    <span class="section-tag">// 03 — Mecânicas</span>
+    <h2 class="section-title">Gameplay & Sistemas</h2>
+    <p class="section-desc">Skill Trees, Perk Decks, Arsenal e a escala de dificuldade que define a experiência PAYDAY.</p>
+    <div class="section-divider"></div>
+  </div>
+
+  <div class="tabs-container reveal">
+    <div class="tabs-nav">
+      <button class="tab-btn active" onclick="openTab(event,'tab-skills')">🌳 Skill Trees</button>
+      <button class="tab-btn" onclick="openTab(event,'tab-perks')">🃏 Perk Decks</button>
+      <button class="tab-btn" onclick="openTab(event,'tab-arsenal')">🔫 Arsenal</button>
+      <button class="tab-btn" onclick="openTab(event,'tab-dificuldade')">💀 Dificuldades</button>
+      <button class="tab-btn" onclick="openTab(event,'tab-heists')">🏦 Heists</button>
+    </div>
+
+    <!-- TAB: Skills -->
+    <div class="tab-panel active" id="tab-skills">
+      <div class="skill-trees-grid">
+        <div class="skill-tree-card glass-card">
+          <div class="skill-tree-icon">🧠</div>
+          <div class="skill-tree-name">MASTERMIND</div>
+          <div class="skill-sub"><span class="skill-sub-name">Medic</span><span class="skill-sub-focus">Cura / Revive</span></div>
+          <div class="skill-sub"><span class="skill-sub-name">Controller</span><span class="skill-sub-focus">Dominação / Joker</span></div>
+          <div class="skill-sub"><span class="skill-sub-name">Sharpshooter</span><span class="skill-sub-focus">Precisão / Headshots</span></div>
+        </div>
+        <div class="skill-tree-card glass-card">
+          <div class="skill-tree-icon">💪</div>
+          <div class="skill-tree-name">ENFORCER</div>
+          <div class="skill-sub"><span class="skill-sub-name">Shotgunner</span><span class="skill-sub-focus">Escopetas</span></div>
+          <div class="skill-sub"><span class="skill-sub-name">Tank</span><span class="skill-sub-focus">Armadura / Resistência</span></div>
+          <div class="skill-sub"><span class="skill-sub-name">Ammo Specialist</span><span class="skill-sub-focus">Munição / Saw</span></div>
+        </div>
+        <div class="skill-tree-card glass-card">
+          <div class="skill-tree-icon">🔧</div>
+          <div class="skill-tree-name">TECHNICIAN</div>
+          <div class="skill-sub"><span class="skill-sub-name">Engineer</span><span class="skill-sub-focus">Sentinelas</span></div>
+          <div class="skill-sub"><span class="skill-sub-name">Breacher</span><span class="skill-sub-focus">Explosivos / C4</span></div>
+          <div class="skill-sub"><span class="skill-sub-name">Oppressor</span><span class="skill-sub-focus">Supressão / LMGs</span></div>
+        </div>
+        <div class="skill-tree-card glass-card">
+          <div class="skill-tree-icon">👻</div>
+          <div class="skill-tree-name">GHOST</div>
+          <div class="skill-sub"><span class="skill-sub-name">Shinobi</span><span class="skill-sub-focus">Stealth / ECM</span></div>
+          <div class="skill-sub"><span class="skill-sub-name">Artful Dodger</span><span class="skill-sub-focus">Esquiva / Agilidade</span></div>
+          <div class="skill-sub"><span class="skill-sub-name">Silent Killer</span><span class="skill-sub-focus">Dano Silenciado</span></div>
+        </div>
+        <div class="skill-tree-card glass-card">
+          <div class="skill-tree-icon">🏃</div>
+          <div class="skill-tree-name">FUGITIVE</div>
+          <div class="skill-sub"><span class="skill-sub-name">Gunslinger</span><span class="skill-sub-focus">Akimbo / Pistolas</span></div>
+          <div class="skill-sub"><span class="skill-sub-name">Revenant</span><span class="skill-sub-focus">Swan Song / Sobrevivência</span></div>
+          <div class="skill-sub"><span class="skill-sub-name">Brawler</span><span class="skill-sub-focus">Melee / Berserker</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Perks -->
+    <div class="tab-panel" id="tab-perks">
+      <div class="perk-grid">
+        <div class="perk-card glass-card"><span class="perk-tier tier-s">S</span><div class="perk-name">Anarchist</div><div class="perk-type">Armor Gate</div><div class="perk-desc">Armadura regenera constantemente, HP baixo permanente</div></div>
+        <div class="perk-card glass-card"><span class="perk-tier tier-s">S</span><div class="perk-name">Stoic</div><div class="perk-type">Tank</div><div class="perk-desc">75% dano convertido em DOT, flask cura</div></div>
+        <div class="perk-card glass-card"><span class="perk-tier tier-s">S</span><div class="perk-name">Hacker</div><div class="perk-type">Suporte/Dodge</div><div class="perk-desc">ECM feedback stun, esquiva para time</div></div>
+        <div class="perk-card glass-card"><span class="perk-tier tier-s">S</span><div class="perk-name">Armorer</div><div class="perk-type">Tank</div><div class="perk-desc">2s invulnerabilidade ao quebrar armadura</div></div>
+        <div class="perk-card glass-card"><span class="perk-tier tier-a">A</span><div class="perk-name">Rogue</div><div class="perk-type">Dodge</div><div class="perk-desc">Alta chance de esquiva (até 60%+)</div></div>
+        <div class="perk-card glass-card"><span class="perk-tier tier-a">A</span><div class="perk-name">Muscle</div><div class="perk-type">Tank</div><div class="perk-desc">Regeneração de vida passiva, intimidação</div></div>
+        <div class="perk-card glass-card"><span class="perk-tier tier-a">A</span><div class="perk-name">Sicario</div><div class="perk-type">Dodge</div><div class="perk-desc">Smoke bomb ativa esquiva alta</div></div>
+        <div class="perk-card glass-card"><span class="perk-tier tier-a">A</span><div class="perk-name">Grinder</div><div class="perk-type">Dodge</div><div class="perk-desc">Dano dealt regenera vida</div></div>
+        <div class="perk-card glass-card"><span class="perk-tier tier-a">A</span><div class="perk-name">Leech</div><div class="perk-type">Tank</div><div class="perk-desc">Cura por kills durante ativação</div></div>
+        <div class="perk-card glass-card"><span class="perk-tier tier-b">B</span><div class="perk-name">Crew Chief</div><div class="perk-type">Suporte</div><div class="perk-desc">Buffs de HP e dano para o time</div></div>
+        <div class="perk-card glass-card"><span class="perk-tier tier-b">B</span><div class="perk-name">Sociopath</div><div class="perk-type">Melee</div><div class="perk-desc">Kills regeneram vida e armadura</div></div>
+        <div class="perk-card glass-card"><span class="perk-tier tier-b">B</span><div class="perk-name">Ex-President</div><div class="perk-type">Dodge</div><div class="perk-desc">Kills armazenam cura</div></div>
+        <div class="perk-card glass-card"><span class="perk-tier tier-b">B</span><div class="perk-name">Gambler</div><div class="perk-type">Suporte</div><div class="perk-desc">Ammo drops curam aliados</div></div>
+        <div class="perk-card glass-card"><span class="perk-tier tier-b">B</span><div class="perk-name">Maniac</div><div class="perk-type">Suporte/DPS</div><div class="perk-desc">Dano gera escudo para o time</div></div>
+        <div class="perk-card glass-card"><span class="perk-tier tier-b">B</span><div class="perk-name">Crook</div><div class="perk-type">Dodge</div><div class="perk-desc">Esquiva com colete leve</div></div>
+        <div class="perk-card glass-card"><span class="perk-tier tier-c">C</span><div class="perk-name">Hitman</div><div class="perk-type">Híbrido</div><div class="perk-desc">Regeneração de armadura, akimbo</div></div>
+        <div class="perk-card glass-card"><span class="perk-tier tier-c">C</span><div class="perk-name">Infiltrator</div><div class="perk-type">Melee</div><div class="perk-desc">Lifesteal por melee</div></div>
+        <div class="perk-card glass-card"><span class="perk-tier tier-c">C</span><div class="perk-name">Yakuza</div><div class="perk-type">Berserker</div><div class="perk-desc">Vida baixa = buffs</div></div>
+      </div>
+    </div>
+
+    <!-- TAB: Arsenal -->
+    <div class="tab-panel" id="tab-arsenal">
+      <div class="data-table-wrapper">
+        <table class="data-table">
+          <thead><tr><th>Categoria</th><th>Qtd</th><th>Exemplos Notáveis</th><th>Notas</th></tr></thead>
+          <tbody>
+            <tr><td class="highlight">Rifles de Assalto</td><td><span class="badge badge-red">40+</span></td><td>CAR-4, AK.762, Union 5.56, Clarion</td><td>Mais versátil; CAR-4 é o mais popular</td></tr>
+            <tr><td class="highlight">SMGs</td><td><span class="badge badge-red">25+</span></td><td>Mark 10, Compact-5, Jacket's Piece</td><td>Alto concealment, cadência alta</td></tr>
+            <tr><td class="highlight">Escopetas</td><td><span class="badge badge-red">20+</span></td><td>Locomotive, IZHMA, Grimm, Judge</td><td>Knockback, dano próximo alto</td></tr>
+            <tr><td class="highlight">LMGs</td><td><span class="badge badge-red">10+</span></td><td>KSP 58, Buzzsaw 42, Brenner 21</td><td>Supressão, grande magazine</td></tr>
+            <tr><td class="highlight">Snipers</td><td><span class="badge badge-red">10+</span></td><td>Thanatos .50, R93, Grom, Desertfox</td><td>Thanatos: one-shot Bulldozer</td></tr>
+            <tr><td class="highlight">Pistolas</td><td><span class="badge badge-red">30+</span></td><td>Bernetti, Deagle, 5/7 AP, Stryk 18c</td><td>Maior variedade do jogo</td></tr>
+            <tr><td class="highlight">Akimbo</td><td><span class="badge badge-red">20+</span></td><td>Akimbo Grimms, Judge, Stryk, Goliaths</td><td>Requerem Gunslinger; alto DPS</td></tr>
+            <tr><td class="highlight">Especiais</td><td><span class="badge badge-red">10+</span></td><td>RPG-7, Minigun, Flamethrower, Bow</td><td>Alto impacto, situacionais</td></tr>
+            <tr><td class="highlight">Melee</td><td><span class="badge badge-red">50+</span></td><td>Katana, Buzzer (stun), Ice Pick</td><td>Buzzer é meta (stun Tasers)</td></tr>
+            <tr><td class="highlight">Throwables</td><td><span class="badge badge-red">10+</span></td><td>Frag, Molotov, Javelin, Shuriken</td><td>Javelin: alto dano single-target</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB: Dificuldades -->
+    <div class="tab-panel" id="tab-dificuldade">
+      <div class="data-table-wrapper">
+        <table class="data-table">
+          <thead><tr><th>Dificuldade</th><th>Nível</th><th>HP Inimigos</th><th>Especiais</th><th>XP</th></tr></thead>
+          <tbody>
+            <tr style="background:rgba(46,204,113,0.05)"><td class="highlight">NORMAL</td><td>★☆☆☆☆☆☆</td><td>Baixo</td><td>Raros</td><td>1x</td></tr>
+            <tr style="background:rgba(46,204,113,0.03)"><td class="highlight">HARD</td><td>★★☆☆☆☆☆</td><td>Normal</td><td>Poucos</td><td>2x</td></tr>
+            <tr style="background:rgba(241,196,15,0.03)"><td class="highlight">VERY HARD</td><td>★★★☆☆☆☆</td><td>Elevado</td><td>Moderados</td><td>5x</td></tr>
+            <tr style="background:rgba(241,196,15,0.06)"><td class="highlight">OVERKILL</td><td>★★★★☆☆☆</td><td>Alto</td><td>Frequentes</td><td>10x</td></tr>
+            <tr style="background:rgba(230,126,34,0.05)"><td class="highlight">MAYHEM</td><td>★★★★★☆☆</td><td>Muito Alto</td><td>Muitos</td><td>11.5x</td></tr>
+            <tr style="background:rgba(231,76,60,0.05)"><td class="highlight">DEATH WISH</td><td>★★★★★★☆</td><td>Extremo</td><td>Constantes</td><td>13x</td></tr>
+            <tr style="background:rgba(231,76,60,0.1)"><td class="highlight" style="color:var(--pd-red);">DEATH SENTENCE</td><td>★★★★★★★</td><td>Máximo</td><td>Massivos</td><td>14.5x</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB: Heists -->
+    <div class="tab-panel" id="tab-heists">
+      <div class="data-table-wrapper">
+        <table class="data-table">
+          <thead><tr><th>Tipo</th><th>Exemplos</th><th>Características</th><th>Stealth?</th></tr></thead>
+          <tbody>
+            <tr><td class="highlight">🏦 Bank Heists</td><td>Bank Heist, Big Bank, GO Bank, First World Bank</td><td>Clássicos, cofres, variantes</td><td><span class="badge badge-green">✅ Sim</span></td></tr>
+            <tr><td class="highlight">💎 Jewelry/Store</td><td>Jewelry Store, Ukrainian Job, Diamond Store</td><td>Rápidos, ótimos para farming</td><td><span class="badge badge-green">✅ Sim</span></td></tr>
+            <tr><td class="highlight">📦 Multi-Day</td><td>Rats, Firestarter, Big Oil</td><td>Múltiplas fases/dias</td><td><span class="badge badge-yellow">⚠️ Parcial</span></td></tr>
+            <tr><td class="highlight">🔇 Stealth-Only</td><td>Shadow Raid, Murky Station, Alesso</td><td>Detecção = falha</td><td><span class="badge badge-blue">Obrigatório</span></td></tr>
+            <tr><td class="highlight">💥 Loud-Only</td><td>Goat Simulator, Lab Rats, Heat Street</td><td>Combate puro</td><td><span class="badge badge-red">❌ Não</span></td></tr>
+            <tr><td class="highlight">📖 Story</td><td>White House, Hell's Island, Henry's Rock</td><td>Arco narrativo principal</td><td><span class="badge badge-yellow">⚠️ Varia</span></td></tr>
+            <tr><td class="highlight">🤝 Crossover</td><td>Hotline Miami, John Wick, Scarface</td><td>Licenças de outras franquias</td><td><span class="badge badge-yellow">⚠️ Varia</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     REQUISITOS DE SISTEMA
+     ============================================================ -->
+<section class="section" id="requisitos">
+  <div class="section-header reveal">
+    <span class="section-tag">// 04 — Requisitos de Sistema</span>
+    <h2 class="section-title">Requisitos & Análise Técnica</h2>
+    <p class="section-desc">Os requisitos oficiais estão desatualizados desde 2013. Aqui está a análise real para 2025.</p>
+    <div class="section-divider"></div>
+  </div>
+
+  <div class="req-grid">
+    <div class="req-card minimum glass reveal">
+      <div class="req-card-header">
+        <div class="req-card-title">🔴 Mínimo Real</div>
+        <div class="req-card-price">30 FPS Low</div>
+      </div>
+      <div class="req-spec"><span class="req-spec-label">CPU</span><span class="req-spec-value">Intel i3-4160 / AMD FX-6300</span></div>
+      <div class="req-spec"><span class="req-spec-label">GPU</span><span class="req-spec-value">GT 1030 / RX 550 (2GB)</span></div>
+      <div class="req-spec"><span class="req-spec-label">RAM</span><span class="req-spec-value">8 GB DDR3/DDR4</span></div>
+      <div class="req-spec"><span class="req-spec-label">Storage</span><span class="req-spec-value">83 GB HDD</span></div>
+      <div class="req-spec"><span class="req-spec-label">OS</span><span class="req-spec-value">Windows 10 64-bit</span></div>
+    </div>
+    <div class="req-card recommended glass reveal">
+      <div class="req-card-header">
+        <div class="req-card-title">🟡 Recomendado Real</div>
+        <div class="req-card-price">60 FPS High</div>
+      </div>
+      <div class="req-spec"><span class="req-spec-label">CPU</span><span class="req-spec-value">Intel i5-7400 / Ryzen 3 3100</span></div>
+      <div class="req-spec"><span class="req-spec-label">GPU</span><span class="req-spec-value">GTX 1050 Ti / RX 570 (4GB)</span></div>
+      <div class="req-spec"><span class="req-spec-label">RAM</span><span class="req-spec-value">16 GB DDR4</span></div>
+      <div class="req-spec"><span class="req-spec-label">Storage</span><span class="req-spec-value">83 GB SSD SATA</span></div>
+      <div class="req-spec"><span class="req-spec-label">OS</span><span class="req-spec-value">Windows 10/11 64-bit</span></div>
+    </div>
+    <div class="req-card ideal glass reveal">
+      <div class="req-card-header">
+        <div class="req-card-title">🟢 Ideal</div>
+        <div class="req-card-price">60+ FPS Max</div>
+      </div>
+      <div class="req-spec"><span class="req-spec-label">CPU</span><span class="req-spec-value">Intel i5-10400 / Ryzen 5 3600</span></div>
+      <div class="req-spec"><span class="req-spec-label">GPU</span><span class="req-spec-value">GTX 1660 / RX 5600 XT</span></div>
+      <div class="req-spec"><span class="req-spec-label">RAM</span><span class="req-spec-value">16 GB DDR4 3200MHz</span></div>
+      <div class="req-spec"><span class="req-spec-label">Storage</span><span class="req-spec-value">83 GB SSD NVMe</span></div>
+      <div class="req-spec"><span class="req-spec-label">OS</span><span class="req-spec-value">Windows 10/11 64-bit</span></div>
+    </div>
+    <div class="req-card ultra glass reveal">
+      <div class="req-card-header">
+        <div class="req-card-title">🏆 Ultra (Build Ideal)</div>
+        <div class="req-card-price">120+ FPS Max</div>
+      </div>
+      <div class="req-spec"><span class="req-spec-label">CPU</span><span class="req-spec-value">Intel i5-12400F</span></div>
+      <div class="req-spec"><span class="req-spec-label">GPU</span><span class="req-spec-value">RTX 4060 8GB (White)</span></div>
+      <div class="req-spec"><span class="req-spec-label">RAM</span><span class="req-spec-value">16 GB DDR4 3200 RGB</span></div>
+      <div class="req-spec"><span class="req-spec-label">Storage</span><span class="req-spec-value">1 TB SSD NVMe PCIe 4.0</span></div>
+      <div class="req-spec"><span class="req-spec-label">OS</span><span class="req-spec-value">Windows 11 64-bit</span></div>
+    </div>
+  </div>
+
+  <!-- Gargalos -->
+  <div style="margin-top:50px;" class="reveal">
+    <h3 style="font-family:var(--font-display);color:var(--pd-red);font-size:1.2rem;margin-bottom:30px;text-align:center;letter-spacing:3px;">HIERARQUIA DE GARGALOS</h3>
+    <div style="max-width:700px;margin:0 auto;">
+      <div class="progress-item"><div class="progress-header"><span class="progress-label">🔲 CPU (Single-Thread IPC)</span><span class="progress-value">95%</span></div><div class="progress-bar"><div class="progress-fill" data-width="95"></div></div></div>
+      <div class="progress-item"><div class="progress-header"><span class="progress-label">🎮 GPU (VRAM + Poder)</span><span class="progress-value">75%</span></div><div class="progress-bar"><div class="progress-fill" data-width="75" style="background:linear-gradient(90deg,#3498db,#2ecc71);"></div></div></div>
+      <div class="progress-item"><div class="progress-header"><span class="progress-label">🧠 RAM (Quantidade)</span><span class="progress-value">60%</span></div><div class="progress-bar"><div class="progress-fill" data-width="60" style="background:linear-gradient(90deg,#f1c40f,#e67e22);"></div></div></div>
+      <div class="progress-item"><div class="progress-header"><span class="progress-label">💾 Armazenamento (SSD)</span><span class="progress-value">45%</span></div><div class="progress-bar"><div class="progress-fill" data-width="45" style="background:linear-gradient(90deg,#9b59b6,#8e44ad);"></div></div></div>
+      <div class="progress-item"><div class="progress-header"><span class="progress-label">🌐 Rede</span><span class="progress-value">30%</span></div><div class="progress-bar"><div class="progress-fill" data-width="30" style="background:linear-gradient(90deg,#1abc9c,#16a085);"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     BUILDS
+     ============================================================ -->
+<section class="section" id="builds">
+  <div class="section-header reveal">
+    <span class="section-tag">// 05 — Montagem de Equipamento</span>
+    <h2 class="section-title">Builds — Build Cores</h2>
+    <p class="section-desc">Equipamentos montados via plataforma Build Cores, otimizados para PAYDAY 2 no mercado brasileiro.</p>
+    <div class="section-divider"></div>
+  </div>
+
+  <!-- Comparison Table -->
+  <div class="data-table-wrapper reveal">
+    <table class="data-table comparison-table">
+      <thead>
+        <tr>
+          <th>Componente</th>
+          <th style="color:#e74c3c;">💰 Build 1<br><small>Budget</small></th>
+          <th style="color:#3498db;">💎 Build 2<br><small>Mid-Range</small></th>
+          <th style="color:#2ecc71;">👑 Build 3<br><small>Best Value</small></th>
+          <th style="color:var(--pd-red);">🏆 Mastermind<br><small>Premium</small></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="highlight">CPU</td><td class="build-col-1">Ryzen 5 5500</td><td class="build-col-2">Ryzen 5 5600</td><td class="build-col-3">i5-12400F</td><td class="build-col-4">i5-12400F</td></tr>
+        <tr><td class="highlight">GPU</td><td class="build-col-1">GT 1030 2GB</td><td class="build-col-2">GTX 1650 4GB</td><td class="build-col-3">RTX 3060 12GB</td><td class="build-col-4">RTX 4060 8GB White</td></tr>
+        <tr><td class="highlight">RAM</td><td class="build-col-1">8 GB DDR4</td><td class="build-col-2">16 GB DDR4</td><td class="build-col-3">16 GB DDR4 3200</td><td class="build-col-4">16 GB DDR4 RGB White</td></tr>
+        <tr><td class="highlight">SSD</td><td class="build-col-1">250 GB NVMe</td><td class="build-col-2">500 GB NVMe</td><td class="build-col-3">1 TB NVMe</td><td class="build-col-4">1 TB NVMe</td></tr>
+        <tr><td class="highlight">PSU</td><td class="build-col-1">450W Bronze</td><td class="build-col-2">550W Bronze</td><td class="build-col-3">650W Gold Modular</td><td class="build-col-4">650W Gold White</td></tr>
+        <tr><td class="highlight">Cooler</td><td class="build-col-1">Box (incluso)</td><td class="build-col-2">Box / Gammaxx</td><td class="build-col-3">DeepCool AG400</td><td class="build-col-4">AK400 Digital White</td></tr>
+        <tr><td class="highlight">Gabinete</td><td class="build-col-1">mATX Genérico</td><td class="build-col-2">Redragon Wheeljack</td><td class="build-col-3">CM MasterBox MB511</td><td class="build-col-4">NZXT H5 Flow White</td></tr>
+        <tr><td class="highlight">FPS 1080p Max</td><td class="build-col-1"><span class="badge badge-red">~25</span></td><td class="build-col-2"><span class="badge badge-yellow">~48</span></td><td class="build-col-3"><span class="badge badge-green">~140</span></td><td class="build-col-4"><span class="badge badge-green">~120</span></td></tr>
+        <tr><td class="highlight">Death Sentence</td><td class="build-col-1">❌</td><td class="build-col-2">⚠️ Jogável</td><td class="build-col-3">✅ Sem drops</td><td class="build-col-4">✅ Sem drops</td></tr>
+        <tr class="row-total"><td>PREÇO MÉDIO</td><td class="build-col-1">~R$ 2.400</td><td class="build-col-2">~R$ 3.500</td><td class="build-col-3">~R$ 4.900</td><td class="build-col-4">~R$ 6.000</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================
+     BUILD IDEAL SHOWCASE
+     ============================================================ -->
+<section class="section" id="buildideal">
+  <div class="section-header reveal">
+    <span class="section-tag">// 06 — Build Premium Completa</span>
+    <h2 class="section-title">Build "The Mastermind"</h2>
+    <p class="section-desc">PC completo branco com RGB. PAYDAY 2 no Ultra a 120+ FPS. Lista de peças detalhada.</p>
+    <div class="section-divider"></div>
+  </div>
+
+  <div class="build-showcase reveal-scale">
+    <div class="build-title-main">🏆 THE MASTERMIND</div>
+    <div class="build-subtitle-main">Full White Build • RGB Coordenado • Ultra Performance</div>
+
+    <div class="build-parts-grid">
+      <div class="build-part">
+        <div class="build-part-icon">🔲</div>
+        <div>
+          <div class="build-part-name">Processador</div>
+          <div class="build-part-model">Intel Core i5-12400F</div>
+          <div class="build-part-detail">6C/12T • 2.5-4.4 GHz • LGA 1700 • 65W TDP</div>
+          <span class="build-part-price">R$ 750 – R$ 950</span>
+        </div>
+      </div>
+      <div class="build-part">
+        <div class="build-part-icon">❄️</div>
+        <div>
+          <div class="build-part-name">Cooler</div>
+          <div class="build-part-model">DeepCool AK400 DIGITAL White</div>
+          <div class="build-part-detail">Tower 120mm • Display digital temp • ≤29 dB • Branco</div>
+          <span class="build-part-price">R$ 180 – R$ 250</span>
+        </div>
+      </div>
+      <div class="build-part">
+        <div class="build-part-icon">📟</div>
+        <div>
+          <div class="build-part-name">Placa-Mãe</div>
+          <div class="build-part-model">Gigabyte B760M GAMING X AX DDR4</div>
+          <div class="build-part-detail">B760 • LGA 1700 • WiFi 6E • mATX • 2x M.2</div>
+          <span class="build-part-price">R$ 700 – R$ 900</span>
+        </div>
+      </div>
+      <div class="build-part">
+        <div class="build-part-icon">🧠</div>
+        <div>
+          <div class="build-part-name">Memória RAM</div>
+          <div class="build-part-model">Kingston Fury Beast RGB White 16GB</div>
+          <div class="build-part-detail">2×8GB DDR4 3200MHz CL16 • XMP • RGB Branco</div>
+          <span class="build-part-price">R$ 300 – R$ 420</span>
+        </div>
+      </div>
+      <div class="build-part">
+        <div class="build-part-icon">🎮</div>
+        <div>
+          <div class="build-part-name">Placa de Vídeo</div>
+          <div class="build-part-model">Galax RTX 4060 EX White 8GB</div>
+          <div class="build-part-detail">3072 CUDA • DLSS 3 • Ray Tracing • 115W • Full White</div>
+          <span class="build-part-price">R$ 1.900 – R$ 2.400</span>
+        </div>
+      </div>
+      <div class="build-part">
+        <div class="build-part-icon">💾</div>
+        <div>
+          <div class="build-part-name">SSD</div>
+          <div class="build-part-model">Kingston NV2 1TB NVMe M.2</div>
+          <div class="build-part-detail">PCIe 4.0 • 3500 MB/s leitura • 2100 MB/s escrita</div>
+          <span class="build-part-price">R$ 350 – R$ 450</span>
+        </div>
+      </div>
+      <div class="build-part">
+        <div class="build-part-icon">⚡</div>
+        <div>
+          <div class="build-part-name">Fonte</div>
+          <div class="build-part-model">Corsair RM650 White 80+ Gold</div>
+          <div class="build-part-detail">650W • Full Modular • Zero RPM • 10 anos garantia • Branca</div>
+          <span class="build-part-price">R$ 500 – R$ 650</span>
+        </div>
+      </div>
+      <div class="build-part">
+        <div class="build-part-icon">🏛️</div>
+        <div>
+          <div class="build-part-name">Gabinete</div>
+          <div class="build-part-model">NZXT H5 Flow White</div>
+          <div class="build-part-detail">Mid-Tower ATX • Vidro Temperado • Mesh Frontal • Branco</div>
+          <span class="build-part-price">R$ 450 – R$ 600</span>
+        </div>
+      </div>
+      <div class="build-part">
+        <div class="build-part-icon">🌀</div>
+        <div>
+          <div class="build-part-name">Fans</div>
+          <div class="build-part-model">3x CM SickleFlow 120 ARGB White</div>
+          <div class="build-part-detail">120mm PWM • ARGB sync • ≤27 dB • Branco</div>
+          <span class="build-part-price">R$ 180 – R$ 250</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="build-total">
+      <div class="build-total-label">💰 TOTAL ESTIMADO</div>
+      <div class="build-total-price">R$ 5.310 — R$ 6.870</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     DASHBOARD
+     ============================================================ -->
+<section class="section" id="dashboard">
+  <div class="section-header reveal">
+    <span class="section-tag">// 07 — Data Visualization</span>
+    <h2 class="section-title">Dashboard Analytics</h2>
+    <p class="section-desc">Painéis visuais com gráficos interativos de performance, custo-benefício e dados históricos.</p>
+    <div class="section-divider"></div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card glass reveal">
+      <h3>📊 FPS por Build (1080p)</h3>
+      <canvas id="chartFPS"></canvas>
+    </div>
+    <div class="chart-card glass reveal">
+      <h3>💰 Preço das Builds (R$)</h3>
+      <canvas id="chartPrice"></canvas>
+    </div>
+    <div class="chart-card glass reveal">
+      <h3>📈 Jogadores por Ano (Steam)</h3>
+      <canvas id="chartPlayers"></canvas>
+    </div>
+    <div class="chart-card glass reveal">
+      <h3>🔍 Impacto dos Gargalos (%)</h3>
+      <canvas id="chartBottleneck"></canvas>
+    </div>
+    <div class="chart-card glass reveal">
+      <h3>💵 FPS por Real (Custo-Benefício)</h3>
+      <canvas id="chartCostBenefit"></canvas>
+    </div>
+    <div class="chart-card glass reveal">
+      <h3>⏱️ Loading Time por Storage</h3>
+      <canvas id="chartStorage"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SKILLS SECTION (standalone for nav)
+     ============================================================ -->
+<span id="skills"></span>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="footer">
+  <div class="footer-logo">🎭 PAYDAY 2 — RESEARCH</div>
+  <p class="footer-text">Pesquisa Acadêmica Nível PhD • Análise Técnica & Montagem de Equipamento</p>
+  <p class="footer-text">Plataforma de Build: <strong>Build Cores</strong> (buildcores.com) • Preços Q1 2025</p>
+  <div class="footer-links">
+    <a href="https://store.steampowered.com/app/218620/PAYDAY_2/" target="_blank">Steam Store</a>
+    <a href="https://www.overkillsoftware.com/" target="_blank">Overkill Software</a>
+    <a href="https://payday.fandom.com/wiki/PAYDAY_2" target="_blank">PAYDAY Wiki</a>
+    <a href="https://buildcores.com" target="_blank">Build Cores</a>
+    <a href="https://www.pcgamingwiki.com/wiki/Payday_2" target="_blank">PCGamingWiki</a>
+    <a href="https://steamdb.info/app/218620/" target="_blank">SteamDB</a>
+  </div>
+  <p class="footer-text" style="margin-top:30px;opacity:0.4;font-size:0.7rem;">© 2025 — Pesquisa acadêmica. PAYDAY 2 é propriedade da Overkill Software / Starbreeze Studios.</p>
+</footer>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+// ============================================================
+// PARTICLE BACKGROUND
+// ============================================================
+(function() {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let w, h;
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+
+  class Particle {
+    constructor() {
+      this.reset();
+    }
+    reset() {
+      this.x = Math.random() * w;
+      this.y = Math.random() * h;
+      this.vx = (Math.random() - 0.5) * 0.3;
+      this.vy = (Math.random() - 0.5) * 0.3;
+      this.size = Math.random() * 1.5 + 0.3;
+      this.alpha = Math.random() * 0.3 + 0.05;
+    }
+    update() {
+      this.x += this.vx;
+      this.y += this.vy;
+      if (this.x < 0 || this.x > w || this.y < 0 || this.y > h) this.reset();
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(233,69,96,${this.alpha})`;
+      ctx.fill();
+    }
+  }
+
+  function init() {
+    resize();
+    particles = [];
+    const count = Math.min(80, Math.floor(w * h / 15000));
+    for (let i = 0; i < count; i++) particles.push(new Particle());
+  }
+
+  function connectParticles() {
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 150) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(233,69,96,${0.03 * (1 - dist / 150)})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, w, h);
+    particles.forEach(p => { p.update(); p.draw(); });
+    connectParticles();
+    requestAnimationFrame(animate);
+  }
+
+  window.addEventListener('resize', () => { resize(); });
+  init();
+  animate();
+})();
+
+// ============================================================
+// NAVBAR SCROLL
+// ============================================================
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+function toggleNav() {
+  document.getElementById('navLinks').classList.toggle('open');
+}
+
+// Close mobile nav on link click
+document.querySelectorAll('.nav-links a').forEach(a => {
+  a.addEventListener('click', () => {
+    document.getElementById('navLinks').classList.remove('open');
+  });
+});
+
+// ============================================================
+// SCROLL REVEAL
+// ============================================================
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale, .timeline-item').forEach(el => {
+  revealObserver.observe(el);
+});
+
+// ============================================================
+// COUNTER ANIMATION
+// ============================================================
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const counter = entry.target;
+      const target = parseInt(counter.dataset.target);
+      const duration = 2000;
+      const step = target / (duration / 16);
+      let current = 0;
+      const update = () => {
+        current += step;
+        if (current < target) {
+          counter.textContent = target > 1000
+            ? Math.floor(current).toLocaleString('pt-BR')
+            : Math.floor(current);
+          requestAnimationFrame(update);
+        } else {
+          counter.textContent = target > 1000
+            ? target.toLocaleString('pt-BR')
+            : target + (target < 100 ? '+' : '+');
+        }
+      };
+      update();
+      counterObserver.unobserve(counter);
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('.counter').forEach(c => counterObserver.observe(c));
+
+// ============================================================
+// PROGRESS BARS
+// ============================================================
+const progressObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const fill = entry.target;
+      const width = fill.dataset.width;
+      setTimeout(() => { fill.style.width = width + '%'; }, 200);
+      progressObserver.unobserve(fill);
+    }
+  });
+}, { threshold: 0.3 });
+
+document.querySelectorAll('.progress-fill').forEach(p => progressObserver.observe(p));
+
+// ============================================================
+// TABS
+// ============================================================
+function openTab(evt, tabId) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  evt.currentTarget.classList.add('active');
+}
+
+// ============================================================
+// CHARTS — Chart.js
+// ============================================================
+const chartDefaults = {
+  responsive: true,
+  maintainAspectRatio: true,
+  plugins: {
+    legend: {
+      labels: { color: '#a8b2d1', font: { family: 'Rajdhani', size: 12 } }
+    }
+  },
+  scales: {
+    x: {
+      ticks: { color: '#6b7394', font: { family: 'Rajdhani', size: 11 } },
+      grid: { color: 'rgba(255,255,255,0.03)' }
+    },
+    y: {
+      ticks: { color: '#6b7394', font: { family: 'Rajdhani', size: 11 } },
+      grid: { color: 'rgba(255,255,255,0.03)' }
+    }
+  }
+};
+
+// Chart 1: FPS por Build
+const ctxFPS = document.getElementById('chartFPS').getContext('2d');
+new Chart(ctxFPS, {
+  type: 'bar',
+  data: {
+    labels: ['Build 1', 'Build 2', 'Build 3', 'Mastermind'],
+    datasets: [
+      { label: 'Low', data: [50, 110, 200, 200], backgroundColor: 'rgba(46,204,113,0.6)', borderColor: '#2ecc71', borderWidth: 1 },
+      { label: 'Medium', data: [35, 82, 160, 170], backgroundColor: 'rgba(52,152,219,0.6)', borderColor: '#3498db', borderWidth: 1 },
+      { label: 'High', data: [24, 62, 130, 140], backgroundColor: 'rgba(241,196,15,0.6)', borderColor: '#f1c40f', borderWidth: 1 },
+      { label: 'Ultra/Max', data: [0, 48, 140, 120], backgroundColor: 'rgba(233,69,96,0.6)', borderColor: '#e94560', borderWidth: 1 }
+    ]
+  },
+  options: {
+    ...chartDefaults,
+    plugins: {
+      ...chartDefaults.plugins,
+      title: { display: false }
+    }
+  }
+});
+
+// Chart 2: Preços
+const ctxPrice = document.getElementById('chartPrice').getContext('2d');
+new Chart(ctxPrice, {
+  type: 'bar',
+  data: {
+    labels: ['Build 1', 'Build 2', 'Build 3', 'Mastermind'],
+    datasets: [
+      { label: 'Preço Mínimo', data: [2080, 2900, 4290, 5310], backgroundColor: 'rgba(233,69,96,0.4)', borderColor: '#e94560', borderWidth: 2 },
+      { label: 'Preço Máximo', data: [2730, 4010, 5590, 6870], backgroundColor: 'rgba(26,26,46,0.6)', borderColor: '#1a1a2e', borderWidth: 2 }
+    ]
+  },
+  options: {
+    ...chartDefaults,
+    indexAxis: 'y',
+    plugins: {
+      ...chartDefaults.plugins,
+    }
+  }
+});
+
+// Chart 3: Jogadores por ano
+const ctxPlayers = document.getElementById('chartPlayers').getContext('2d');
+new Chart(ctxPlayers, {
+  type: 'line',
+  data: {
+    labels: ['2013','2014','2015','2016','2017','2018','2019','2020','2021','2022','2023','2024'],
+    datasets: [{
+      label: 'Pico de Jogadores Simultâneos',
+      data: [45000, 75000, 247000, 90000, 65000, 55000, 50000, 75000, 60000, 45000, 80000, 30000],
+      borderColor: '#e94560',
+      backgroundColor: 'rgba(233,69,96,0.1)',
+      fill: true,
+      tension: 0.4,
+      pointBackgroundColor: '#e94560',
+      pointBorderColor: '#fff',
+      pointBorderWidth: 2,
+      pointRadius: 5,
+      pointHoverRadius: 8
+    }]
+  },
+  options: {
+    ...chartDefaults,
+    plugins: {
+      ...chartDefaults.plugins,
+    }
+  }
+});
+
+// Chart 4: Bottleneck
+const ctxBottleneck = document.getElementById('chartBottleneck').getContext('2d');
+new Chart(ctxBottleneck, {
+  type: 'doughnut',
+  data: {
+    labels: ['CPU (Single-Thread)', 'GPU', 'RAM', 'Storage (SSD)', 'Rede'],
+    datasets: [{
+      data: [95, 75, 60, 45, 30],
+      backgroundColor: [
+        'rgba(233,69,96,0.8)',
+        'rgba(52,152,219,0.8)',
+        'rgba(241,196,15,0.8)',
+        'rgba(155,89,182,0.8)',
+        'rgba(26,188,156,0.8)'
+      ],
+      borderColor: 'rgba(10,10,26,1)',
+      borderWidth: 3
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: { color: '#a8b2d1', font: { family: 'Rajdhani', size: 11 }, padding: 15 }
+      }
+    }
+  }
+});
+
+// Chart 5: Cost Benefit (FPS/R$)
+const ctxCB = document.getElementById('chartCostBenefit').getContext('2d');
+new Chart(ctxCB, {
+  type: 'bar',
+  data: {
+    labels: ['Build 1', 'Build 2', 'Build 3', 'Mastermind'],
+    datasets: [{
+      label: 'FPS/R$ (×1000)',
+      data: [10.4, 13.7, 28.6, 20.0],
+      backgroundColor: [
+        'rgba(231,76,60,0.6)',
+        'rgba(241,196,15,0.6)',
+        'rgba(46,204,113,0.8)',
+        'rgba(233,69,96,0.6)'
+      ],
+      borderColor: [
+        '#e74c3c',
+        '#f1c40f',
+        '#2ecc71',
+        '#e94560'
+      ],
+      borderWidth: 2,
+      borderRadius: 8
+    }]
+  },
+  options: {
+    ...chartDefaults,
+    plugins: {
+      ...chartDefaults.plugins,
+      legend: { display: false }
+    }
+  }
+});
+
+// Chart 6: Storage Loading
+const ctxStorage = document.getElementById('chartStorage').getContext('2d');
+new Chart(ctxStorage, {
+  type: 'bar',
+  data: {
+    labels: ['HDD 5400', 'HDD 7200', 'SSD SATA', 'SSD NVMe'],
+    datasets: [{
+      label: 'Tempo de Loading (segundos)',
+      data: [67, 45, 15, 8],
+      backgroundColor: [
+        'rgba(231,76,60,0.6)',
+        'rgba(230,126,34,0.6)',
+        'rgba(46,204,113,0.6)',
+        'rgba(52,152,219,0.6)'
+      ],
+      borderColor: ['#e74c3c','#e67e22','#2ecc71','#3498db'],
+      borderWidth: 2,
+      borderRadius: 8
+    }]
+  },
+  options: {
+    ...chartDefaults,
+    indexAxis: 'y',
+    plugins: {
+      ...chartDefaults.plugins,
+      legend: { display: false }
+    }
+  }
+});
+
+// ============================================================
+// ACTIVE NAV LINK ON SCROLL
+// ============================================================
+const sections = document.querySelectorAll('section[id]');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(section => {
+    const top = section.offsetTop - 200;
+    if (window.scrollY >= top) current = section.getAttribute('id');
+  });
+  document.querySelectorAll('.nav-links a').forEach(a => {
+    a.classList.remove('active');
+    if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+  });
+});
+
+// ============================================================
+// SMOOTH REVEAL STAGGER FOR GRIDS
+// ============================================================
+document.querySelectorAll('.ficha-grid .ficha-item, .build-parts-grid .build-part, .skill-trees-grid .skill-tree-card, .perk-grid .perk-card').forEach((el, i) => {
+  el.style.transitionDelay = `${i * 0.06}s`;
+});
+
+// ============================================================
+// GLITCH EFFECT — Random Trigger
+// ============================================================
+setInterval(() => {
+  const glitch = document.querySelector('.glitch');
+  if (glitch) {
+    glitch.style.animation = 'none';
+    void glitch.offsetHeight;
+    glitch.style.animation = '';
+  }
+}, 5000);
+
+console.log('%c🎭 PAYDAY 2 Research — PhD Level', 'color:#e94560;font-size:20px;font-weight:bold;');
+console.log('%cBuild Cores: buildcores.com', 'color:#2ecc71;font-size:12px;');
+</script>
+
+</body>
+</html>
